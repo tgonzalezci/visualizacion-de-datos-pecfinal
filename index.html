@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NBA × WNBA | The Modern Game</title>
+  <meta name="description" content="A minimal, interactive data story about NBA/WNBA evolution, player trade-offs, game flow, and context effects." />
+
+  <style>
+    :root{
+      /* Series colors (use in Flourish too) */
+      --nba:#1D428A;
+      --wnba:#FF6A00;
+
+      /* Minimal palette */
+      --bg:#F7FAFF;
+      --paper:#FFFFFF;
+      --ink:#0B1220;
+      --muted:#4B5563;
+      --line:rgba(17,24,39,.12);
+      --shadow: 0 10px 30px rgba(0,0,0,.08);
+      --radius:16px;
+      --max: 980px;
+
+      /* Inner alignment */
+      --inner: 16px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ margin:0; padding:0; background:var(--bg); color:var(--ink); }
+    body{
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      line-height:1.6;
+    }
+    a{ color:#2563EB; text-decoration:none; }
+    a:hover{ text-decoration:underline; }
+
+    .wrap{ max-width:var(--max); margin:0 auto; padding: 28px 16px 70px; }
+
+    header{
+      padding: 10px 0 18px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 20px;
+    }
+    .kicker{
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    h1{
+      margin: 10px 0 10px;
+      font-size: 40px;
+      letter-spacing: -0.6px;
+      line-height: 1.08;
+    }
+    .byline{
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* CHANGED: remove max-width so header text matches chart width */
+    .lead{
+      margin:0;
+      color: var(--muted);
+      max-width: none;
+      font-size: 15px;
+    }
+
+    .legend{
+      display:flex; gap:12px; flex-wrap:wrap;
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .legend span{ display:inline-flex; align-items:center; gap:8px; }
+    .dot{ width:10px; height:10px; border-radius:999px; display:inline-block; }
+    .dot.nba{ background: var(--nba); }
+    .dot.wnba{ background: var(--wnba); }
+
+    section{ margin-top: 26px; }
+
+    .sectionintro{ padding: 0 var(--inner); }
+    .sectionintro h2{
+      margin: 0 0 8px;
+      font-size: 18px;
+      letter-spacing: .2px;
+    }
+
+    /* CHANGED: remove max-width so paragraphs match chart width */
+    .p{
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: none;
+    }
+
+    /* CHANGED: remove max-width so metrics block matches chart width */
+    .metrics{
+      margin: 0 0 14px;
+      max-width: none;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .metrics .mtitle{
+      margin: 0 0 6px;
+      font-weight: 650;
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .metrics ul{
+      margin: 0;
+      padding-left: 18px;
+    }
+    .metrics li{ margin: 6px 0; }
+    .metrics strong{ color: var(--ink); font-weight: 650; }
+
+    .card{
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      margin-top: 12px;
+    }
+    .cardhead{
+      padding: 14px calc(var(--inner) + 4px) 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .cardhead h3{
+      margin:0 0 6px;
+      font-size: 15px;
+    }
+
+    /* CHANGED: remove max-width so card subtitle matches chart width */
+    .cardhead p{
+      margin:0;
+      color: var(--muted);
+      font-size: 13px;
+      max-width: none;
+    }
+
+    .embed{
+      padding: 10px var(--inner) 14px;
+      background: #FBFCFF;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .embed.sm{ min-height: 460px; }
+    .embed.md{ min-height: 520px; }
+
+    .flourish-embed{
+      width:100%;
+      border-radius:12px;
+      overflow:hidden;
+      background: rgba(0,0,0,.02);
+    }
+
+    footer{
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 780px){
+      h1{ font-size: 34px; }
+      .embed.sm{ min-height: 420px; }
+      .embed.md{ min-height: 480px; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="wrap">
+    <header>
+      <div class="kicker">interactive data story • style, trade-offs, and context</div>
+      <h1>The Modern Game</h1>
+      <p class="byline">By Toni Gonzalez Cifuentes</p>
+      <p class="lead">
+        A compact analysis using SportsDataverse box scores and play-by-play data.
+        The focus is on trends, relationships, and context effects rather than league ranking.
+      </p>
+      <div class="legend" aria-label="Color legend">
+        <span><span class="dot nba"></span> NBA</span>
+        <span><span class="dot wnba"></span> WNBA</span>
+      </div>
+    </header>
+
+    <section>
+      <div class="sectionintro">
+        <h2>Macro trends</h2>
+        <p class="p">
+          Offensive style in basketball evolves through a series of connected choices. How often teams take three-point shots
+          shapes the spacing on the floor; spacing affects how quickly possessions flow; and pace ultimately influences how
+          efficiently teams score. This section looks at that evolution from 2014 to 2024 using three complementary indicators,
+          based on season-level team averages in both leagues. Rather than comparing absolute values between the NBA and the WNBA,
+          the focus is on how each league has adjusted and refined its offensive identity over time.
+        </p>
+
+        <div class="metrics">
+          <div class="mtitle">Metrics used</div>
+          <ul>
+            <li><strong>Three-point share</strong>: the proportion of total shots taken from beyond the arc, capturing how perimeter-oriented offenses are.</li>
+            <li><strong>Game pace (index)</strong>: average possessions per game, indexed so 2014 equals 100, highlighting relative changes in tempo over time.</li>
+            <li><strong>Offensive efficiency (index)</strong>: points scored per 100 possessions, also indexed to 2014, reflecting how effectively teams convert possessions into points.</li>
+            <li><strong>Possessions</strong>: estimated using a standard basketball approximation combining shot attempts, free throws, rebounds, and turnovers.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardhead">
+          <h3>How offensive style has evolved</h3>
+          <p>Three-point reliance, game pace, and offensive efficiency over time in the NBA and WNBA.</p>
+        </div>
+        <div class="embed md">
+          <div class="flourish-embed flourish-chart" data-src="visualisation/27074390"></div>
+          <noscript>
+            <img src="https://public.flourish.studio/visualisation/27074390/thumbnail" width="100%" alt="chart visualization" />
+          </noscript>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sectionintro">
+        <h2>Players (2024)</h2>
+        <p class="p">
+          At the individual level, offensive impact is shaped by how much responsibility a player takes on and how efficiently they turn those opportunities into points. Taking more shots can drive an offense, but it can also come at a cost in efficiency. This section looks at that balance during the 2024 season, focusing on high-volume scorers in both leagues. Rather than comparing players across leagues or creating rankings, the aim is to understand the shape of the relationship between shot volume and efficiency, and whether similar trade-offs emerge in different competitive contexts.
+        </p>
+
+        <div class="metrics">
+          <div class="mtitle">Metrics used</div>
+          <ul>
+            <li><strong>Shots per game</strong>: average field-goal attempts per game, used here as a simple indicator of offensive volume and responsibility.</li>
+            <li><strong>True shooting efficiency</strong>: a scoring efficiency measure that accounts for two-point shots, three-point shots, and free throws in a single value.</li>
+
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardhead">
+          <h3>How shot volume relates to efficiency</h3>
+          <p>The balance between offensive responsibility and scoring efficiency at the player level.</p>
+        </div>
+        <div class="embed md">
+          <div class="flourish-embed flourish-scatter" data-src="visualisation/27054781"></div>
+          <noscript>
+            <img src="https://public.flourish.studio/visualisation/27054781/thumbnail" width="100%" alt="scatter visualization" />
+          </noscript>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sectionintro">
+        <h2>Game flow (play-by-play)</h2>
+        <p class="p">
+          Instead of looking at season averages, this section focuses on how scoring actually unfolds on the court, minute by minute. The first view shows when points tend to be scored over the course of a game, while the second captures how scoring often comes in clusters rather than evenly spaced events. Together, they highlight recurring patterns in game rhythm and momentum, rather than isolated plays or final scores.
+        </p>
+
+        <div class="metrics">
+          <div class="mtitle">Metrics used</div>
+          <ul>
+            <li><strong>Share of total points</strong>: points scored in each time interval expressed as a percentage of the game total, allowing scoring patterns to be compared across leagues despite differences in game length or scoring volume.</li>
+            <li><strong>Scoring runs</strong>: consecutive points scored by one team before the opponent scores, used here as a simple way to describe scoring bursts and shifts in momentum.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardhead">
+          <h3>How scoring unfolds within a game</h3>
+          <p>Share of total points by game interval in the NBA and WNBA (normalized).</p>
+        </div>
+        <div class="embed sm">
+          <div class="flourish-embed flourish-chart" data-src="visualisation/27060887"></div>
+          <noscript>
+            <img src="https://public.flourish.studio/visualisation/27060887/thumbnail" width="100%" alt="chart visualization" />
+          </noscript>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardhead">
+          <h3>How scoring momentum builds</h3>
+          <p>Distribution of scoring runs before the opponent scores.</p>
+        </div>
+        <div class="embed md">
+          <div class="flourish-embed flourish-scatter" data-src="visualisation/27065205"></div>
+          <noscript>
+            <img src="https://public.flourish.studio/visualisation/27065205/thumbnail" width="100%" alt="scatter visualization" />
+          </noscript>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sectionintro">
+        <h2>Context effects</h2>
+        <p class="p">
+          Where a game is played and what is at stake can subtly influence how teams execute on offense. This section looks at whether those contextual factors matter by comparing home and away performance, and by examining whether the same patterns hold during the regular season and the playoffs. Rather than focusing on individual games, the goal is to see if consistent differences emerge when pressure, preparation, and familiarity change.
+        </p>
+
+        <div class="metrics">
+          <div class="mtitle">Metrics used</div>
+          <ul>
+            <li><strong>Offensive efficiency</strong>: points scored per 100 possessions, used here to compare scoring performance independently of game pace.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardhead">
+          <h3>How context shapes offensive efficiency</h3>
+          <p>Home vs away performance across regular season and playoffs in the NBA and WNBA.</p>
+        </div>
+        <div class="embed md">
+          <div class="flourish-embed flourish-slope" data-src="visualisation/27061379"></div>
+          <noscript>
+            <img src="https://public.flourish.studio/visualisation/27061379/thumbnail" width="100%" alt="slope visualization" />
+          </noscript>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>Data source: SportsDataverse (NBA + WNBA). Author: Toni Gonzalez Cifuentes.</p>
+    </footer>
+  </main>
+
+  <script src="https://public.flourish.studio/resources/embed.js"></script>
+</body>
+</html>
